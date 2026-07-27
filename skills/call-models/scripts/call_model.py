@@ -13,6 +13,7 @@ from typing import List, Optional
 from router_core import (
     RouterError,
     VALID_MODES,
+    build_delegated_prompt,
     list_models,
     load_registry,
     model_index,
@@ -24,7 +25,7 @@ from router_core import (
     run_model,
 )
 
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 
 
 def read_prompt(args: argparse.Namespace) -> str:
@@ -123,11 +124,12 @@ def _dry_run(
     cwd = args.cwd.expanduser().resolve()
     if not cwd.is_dir():
         raise RouterError(f"Working directory does not exist: {cwd}")
+    delegated_prompt = build_delegated_prompt(prompt, mode)
     command, _stdin_prompt, effective_prompt = render_invocation(
         model,
         resolved["effort"],
         mode,
-        prompt,
+        delegated_prompt,
         cwd,
     )
     display = []

@@ -23,7 +23,7 @@ from router_core import (
 
 
 SERVER_NAME = "call-models"
-SERVER_VERSION = "3.0.0"
+SERVER_VERSION = "3.0.1"
 SUPPORTED_PROTOCOLS = ("2025-11-25", "2025-06-18", "2024-11-05")
 INSTRUCTIONS = (
     "Route model calls through call_model with an explicit model, effort, mode, "

@@ -33,6 +33,10 @@ import sys
 import time
 
 prompt = sys.stdin.read()
+start = "[CALL_MODELS_DELEGATED_TASK_BEGIN]"
+end = "[CALL_MODELS_DELEGATED_TASK_END]"
+if start + "\\n" in prompt and "\\n" + end in prompt:
+    prompt = prompt.split(start + "\\n", 1)[1].rsplit("\\n" + end, 1)[0]
 pid_file = os.environ.get("FAKE_PID_FILE")
 if pid_file:
     with open(pid_file, "w", encoding="utf-8") as handle:

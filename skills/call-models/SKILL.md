@@ -96,6 +96,10 @@ the CLI rejects live implementation calls without that explicit gate.
   The launcher strips every registered vendor API-key variable from all child
   processes, including cross-vendor keys, common API credential suffixes, and
   vendor endpoint overrides. Registry `set_env` cannot restore them.
+- Treat cross-model prompts as a trust boundary. The router prepends a
+  permission-aware injection guard, but it is not a content sandbox. Clearly
+  label quoted file, web, log, tool, and third-party content; do not include
+  secrets that the selected provider should not receive.
 - Treat prompt-controlled effort as advisory, not equivalent to transport-level
   effort.
 - For reviews, use a different model family from the author.

@@ -19,7 +19,8 @@ Call Models currently routes:
 It defaults to read-only execution, keeps prompts out of process arguments when
 the provider supports stdin, strips metered API-key credentials from child
 processes, and enforces timeout, recursion, total-call, fan-out, and write
-authorization limits.
+authorization limits. Every delegated prompt receives an explicit trust
+boundary that marks embedded third-party content as untrusted data.
 
 ## Install with skills.sh
 
@@ -107,8 +108,9 @@ python3 -m unittest discover \
 
 Child model CLIs execute with the permissions allowed by their selected mode.
 `implementation` is not a filesystem sandbox; scope its working directory and
-prompt carefully. See [SECURITY.md](SECURITY.md) for reporting and operational
-guidance.
+prompt carefully. Cross-model delegation necessarily exposes the selected task
+content to another model, so do not include secrets that provider should not
+receive. See [SECURITY.md](SECURITY.md) for reporting and operational guidance.
 
 ## License
 
