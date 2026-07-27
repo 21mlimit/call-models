@@ -1,0 +1,825 @@
+{
+  "$schema_version": 3,
+  "$comment": "Canonical registry for call-models. Resolve entries through call_model.py --resolve or the MCP resolve_model tool; agents should not load this full file into context.",
+  "metered_api_key_env": [
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "KIMI_API_KEY",
+    "MOONSHOT_API_KEY"
+  ],
+  "defaults": {
+    "mode": "read-only",
+    "caller_runtime": "auto",
+    "prompt_rule": "Every CLI prompt must be self-contained because child CLIs receive no parent conversation."
+  },
+  "safeguards": {
+    "default_timeout_seconds": 360,
+    "max_timeout_seconds": 1800,
+    "max_depth": 2,
+    "max_calls_per_chain": 8,
+    "max_parallel_per_chain": 4,
+    "chain_ttl_seconds": 86400,
+    "nested_ultra": "deny"
+  },
+  "tiers": {
+    "plan_review": [
+      "opus",
+      "fable",
+      "sol",
+      "k3"
+    ],
+    "execution": [
+      "terra",
+      "luna",
+      "kimi"
+    ],
+    "both": [
+      "gemini"
+    ]
+  },
+  "models": [
+    {
+      "id": "opus",
+      "display_name": "Claude Opus 5 (latest `opus` alias)",
+      "vendor": "anthropic",
+      "family": "anthropic",
+      "default_effort": "xhigh",
+      "supported_efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "native": {
+        "runtime": "claude",
+        "tool": "Agent",
+        "model": "opus",
+        "supports_explicit_effort": false,
+        "reason": "The current Claude Agent tool exposes model but no per-call effort field. Use the Claude CLI launcher whenever explicit effort matters."
+      },
+      "launcher": {
+        "binary": "claude",
+        "prompt_transport": "stdin",
+        "prompt_visibility": "stdin",
+        "effort_control": "transport",
+        "output_strategy": "claude_json",
+        "commands": {
+          "read-only": [
+            "claude",
+            "--print",
+            "--model",
+            "opus",
+            "--effort",
+            "{EFFORT}",
+            "--permission-mode",
+            "dontAsk",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--setting-sources",
+            "project",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "{\"mcpServers\":{\"call-models\":{\"command\":\"{PYTHON}\",\"args\":[\"{ROUTER_DIR}/scripts/mcp_server.py\"]}}}",
+            "--tools",
+            "Read,Glob,Grep",
+            "--output-format",
+            "json",
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "mcp__call-models__resolve_model",
+            "mcp__call-models__list_models",
+            "mcp__call-models__routing_policy",
+            "mcp__call-models__doctor",
+            "mcp__call-models__call_model"
+          ],
+          "implementation": [
+            "claude",
+            "--print",
+            "--model",
+            "opus",
+            "--effort",
+            "{EFFORT}",
+            "--permission-mode",
+            "acceptEdits",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--setting-sources",
+            "project",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "{\"mcpServers\":{\"call-models\":{\"command\":\"{PYTHON}\",\"args\":[\"{ROUTER_DIR}/scripts/mcp_server.py\"]}}}",
+            "--tools",
+            "Read,Glob,Grep,Edit,Write,Bash",
+            "--output-format",
+            "json",
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "mcp__call-models__resolve_model",
+            "mcp__call-models__list_models",
+            "mcp__call-models__routing_policy",
+            "mcp__call-models__doctor",
+            "mcp__call-models__call_model"
+          ],
+          "review": [
+            "claude",
+            "--print",
+            "--model",
+            "opus",
+            "--effort",
+            "{EFFORT}",
+            "--permission-mode",
+            "dontAsk",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--setting-sources",
+            "project",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "{\"mcpServers\":{\"call-models\":{\"command\":\"{PYTHON}\",\"args\":[\"{ROUTER_DIR}/scripts/mcp_server.py\"]}}}",
+            "--tools",
+            "Read,Glob,Grep",
+            "--output-format",
+            "json",
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "mcp__call-models__resolve_model",
+            "mcp__call-models__list_models",
+            "mcp__call-models__routing_policy",
+            "mcp__call-models__doctor",
+            "mcp__call-models__call_model"
+          ]
+        },
+        "unset_env": [
+          "ANTHROPIC_API_KEY"
+        ]
+      },
+      "tier": "plan_review",
+      "tags": [
+        "default",
+        "planning",
+        "architecture-review",
+        "long-horizon",
+        "security",
+        "review-openai-work",
+        "ui"
+      ],
+      "notes": "General Anthropic planning and review model. Prefer a different family from the author for review."
+    },
+    {
+      "id": "fable",
+      "display_name": "Claude Fable 5 (latest `fable` alias)",
+      "vendor": "anthropic",
+      "family": "anthropic",
+      "default_effort": "high",
+      "supported_efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "native": {
+        "runtime": "claude",
+        "tool": "Agent",
+        "model": "fable",
+        "supports_explicit_effort": false,
+        "reason": "The current Claude Agent tool exposes model but no per-call effort field. Use the Claude CLI launcher whenever explicit effort matters."
+      },
+      "launcher": {
+        "binary": "claude",
+        "prompt_transport": "stdin",
+        "prompt_visibility": "stdin",
+        "effort_control": "transport",
+        "output_strategy": "claude_json",
+        "commands": {
+          "read-only": [
+            "claude",
+            "--print",
+            "--model",
+            "fable",
+            "--effort",
+            "{EFFORT}",
+            "--permission-mode",
+            "dontAsk",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--setting-sources",
+            "project",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "{\"mcpServers\":{\"call-models\":{\"command\":\"{PYTHON}\",\"args\":[\"{ROUTER_DIR}/scripts/mcp_server.py\"]}}}",
+            "--tools",
+            "Read,Glob,Grep",
+            "--output-format",
+            "json",
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "mcp__call-models__resolve_model",
+            "mcp__call-models__list_models",
+            "mcp__call-models__routing_policy",
+            "mcp__call-models__doctor",
+            "mcp__call-models__call_model"
+          ],
+          "implementation": [
+            "claude",
+            "--print",
+            "--model",
+            "fable",
+            "--effort",
+            "{EFFORT}",
+            "--permission-mode",
+            "acceptEdits",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--setting-sources",
+            "project",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "{\"mcpServers\":{\"call-models\":{\"command\":\"{PYTHON}\",\"args\":[\"{ROUTER_DIR}/scripts/mcp_server.py\"]}}}",
+            "--tools",
+            "Read,Glob,Grep,Edit,Write,Bash",
+            "--output-format",
+            "json",
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "mcp__call-models__resolve_model",
+            "mcp__call-models__list_models",
+            "mcp__call-models__routing_policy",
+            "mcp__call-models__doctor",
+            "mcp__call-models__call_model"
+          ],
+          "review": [
+            "claude",
+            "--print",
+            "--model",
+            "fable",
+            "--effort",
+            "{EFFORT}",
+            "--permission-mode",
+            "dontAsk",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--setting-sources",
+            "project",
+            "--strict-mcp-config",
+            "--mcp-config",
+            "{\"mcpServers\":{\"call-models\":{\"command\":\"{PYTHON}\",\"args\":[\"{ROUTER_DIR}/scripts/mcp_server.py\"]}}}",
+            "--tools",
+            "Read,Glob,Grep",
+            "--output-format",
+            "json",
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "mcp__call-models__resolve_model",
+            "mcp__call-models__list_models",
+            "mcp__call-models__routing_policy",
+            "mcp__call-models__doctor",
+            "mcp__call-models__call_model"
+          ]
+        },
+        "unset_env": [
+          "ANTHROPIC_API_KEY"
+        ]
+      },
+      "tier": "plan_review",
+      "tags": [
+        "escalation",
+        "hard-ui",
+        "second-reader",
+        "review-openai-work"
+      ],
+      "notes": "Use for escalation, interface-heavy work, or an Anthropic-family review of OpenAI-authored work."
+    },
+    {
+      "id": "sol",
+      "display_name": "Sol (GPT-5.6)",
+      "vendor": "openai",
+      "family": "openai",
+      "catalog_slug": "gpt-5.6-sol",
+      "default_effort": "high",
+      "supported_efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "native": {
+        "runtime": "codex",
+        "tool": "spawn_agent",
+        "model": "gpt-5.6-sol",
+        "supports_explicit_effort": true,
+        "effort_parameter": "reasoning_effort"
+      },
+      "launcher": {
+        "binary": "codex",
+        "prompt_transport": "stdin",
+        "prompt_visibility": "stdin",
+        "effort_control": "transport",
+        "output_strategy": "stdout",
+        "commands": {
+          "read-only": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-sol",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "read-only",
+            "-"
+          ],
+          "implementation": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-sol",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "workspace-write",
+            "-"
+          ],
+          "review": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-sol",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "read-only",
+            "-"
+          ]
+        },
+        "unset_env": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      "tier": "plan_review",
+      "tags": [
+        "architecture",
+        "plan-audit",
+        "review-anthropic-work",
+        "money-path",
+        "hard-debugging",
+        "security"
+      ],
+      "notes": "Use for complex, open-ended work, hard debugging, cross-family review, and financial-correctness paths."
+    },
+    {
+      "id": "terra",
+      "display_name": "Terra (GPT-5.6)",
+      "vendor": "openai",
+      "family": "openai",
+      "catalog_slug": "gpt-5.6-terra",
+      "default_effort": "low",
+      "supported_efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ],
+      "native": {
+        "runtime": "codex",
+        "tool": "spawn_agent",
+        "model": "gpt-5.6-terra",
+        "supports_explicit_effort": true,
+        "effort_parameter": "reasoning_effort"
+      },
+      "launcher": {
+        "binary": "codex",
+        "prompt_transport": "stdin",
+        "prompt_visibility": "stdin",
+        "effort_control": "transport",
+        "output_strategy": "stdout",
+        "commands": {
+          "read-only": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-terra",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "read-only",
+            "-"
+          ],
+          "implementation": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-terra",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "workspace-write",
+            "-"
+          ],
+          "review": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-terra",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "read-only",
+            "-"
+          ]
+        },
+        "unset_env": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      "tier": "execution",
+      "tags": [
+        "mechanical",
+        "boilerplate",
+        "routine-code",
+        "parallel-work",
+        "everyday"
+      ],
+      "notes": "Fast pragmatic all-rounder. Do not use it to implement money-path code."
+    },
+    {
+      "id": "luna",
+      "display_name": "Luna (GPT-5.6)",
+      "vendor": "openai",
+      "family": "openai",
+      "catalog_slug": "gpt-5.6-luna",
+      "default_effort": "medium",
+      "supported_efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "native": {
+        "runtime": "codex",
+        "tool": "spawn_agent",
+        "model": "gpt-5.6-luna",
+        "supports_explicit_effort": true,
+        "effort_parameter": "reasoning_effort",
+        "reason": "Use native dispatch only when the current spawn_agent model enum exposes Luna; otherwise use the CLI."
+      },
+      "launcher": {
+        "binary": "codex",
+        "prompt_transport": "stdin",
+        "prompt_visibility": "stdin",
+        "effort_control": "transport",
+        "output_strategy": "stdout",
+        "commands": {
+          "read-only": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "read-only",
+            "-"
+          ],
+          "implementation": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "workspace-write",
+            "-"
+          ],
+          "review": [
+            "codex",
+            "exec",
+            "--skip-git-repo-check",
+            "--ephemeral",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"{EFFORT}\"",
+            "-s",
+            "read-only",
+            "-"
+          ]
+        },
+        "unset_env": [
+          "OPENAI_API_KEY"
+        ]
+      },
+      "tier": "execution",
+      "tags": [
+        "clear-repeatable",
+        "high-volume",
+        "extraction",
+        "classification",
+        "transformation",
+        "structured-summary"
+      ],
+      "notes": "Use for clear, repeatable, high-volume tasks with an objective output shape. Luna does not support ultra."
+    },
+    {
+      "id": "gemini",
+      "display_name": "Gemini via Antigravity CLI",
+      "vendor": "google",
+      "family": "google",
+      "default_effort": "medium",
+      "supported_efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "launcher": {
+        "binary": "agy",
+        "prompt_transport": "argument",
+        "prompt_visibility": "process-args",
+        "effort_control": "transport",
+        "output_strategy": "stdout",
+        "commands": {
+          "read-only": [
+            "agy",
+            "--model",
+            "gemini-3.1-pro-high",
+            "--effort",
+            "{EFFORT}",
+            "--mode",
+            "plan",
+            "-p",
+            "{PROMPT}"
+          ],
+          "implementation": [
+            "agy",
+            "--model",
+            "gemini-3.1-pro-high",
+            "--effort",
+            "{EFFORT}",
+            "--mode",
+            "accept-edits",
+            "-p",
+            "{PROMPT}"
+          ],
+          "review": [
+            "agy",
+            "--model",
+            "gemini-3.1-pro-high",
+            "--effort",
+            "{EFFORT}",
+            "--mode",
+            "plan",
+            "-p",
+            "{PROMPT}"
+          ]
+        },
+        "unset_env": [
+          "GEMINI_API_KEY",
+          "GOOGLE_API_KEY"
+        ]
+      },
+      "tier": "both",
+      "tags": [
+        "long-context",
+        "multimodal",
+        "second-opinion",
+        "third-family-reviewer",
+        "large-codebase-analysis"
+      ],
+      "notes": "Google-family option. The launcher pins the pro model; edit the registry to choose a different Antigravity model."
+    },
+    {
+      "id": "k3",
+      "display_name": "Kimi K3",
+      "vendor": "moonshot",
+      "family": "moonshot",
+      "default_effort": "high",
+      "supported_efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "launcher": {
+        "binary": "kimi",
+        "prompt_transport": "argument",
+        "prompt_visibility": "process-args",
+        "effort_control": "transport",
+        "output_strategy": "stdout",
+        "set_env": {
+          "KIMI_CODE_EXPERIMENTAL_FLAG": "1",
+          "KIMI_DISABLE_CRON": "1",
+          "KIMI_MODEL_THINKING_EFFORT": "{EFFORT}"
+        },
+        "commands": {
+          "read-only": [
+            "kimi",
+            "-m",
+            "kimi-code/k3",
+            "--agent-file",
+            "{ROUTER_DIR}/agents/kimi-read-only.md",
+            "-p",
+            "{PROMPT}"
+          ],
+          "implementation": [
+            "kimi",
+            "-m",
+            "kimi-code/k3",
+            "--agent-file",
+            "{ROUTER_DIR}/agents/kimi-implementation.md",
+            "-p",
+            "{PROMPT}"
+          ],
+          "review": [
+            "kimi",
+            "-m",
+            "kimi-code/k3",
+            "--agent-file",
+            "{ROUTER_DIR}/agents/kimi-read-only.md",
+            "-p",
+            "{PROMPT}"
+          ]
+        },
+        "unset_env": [
+          "KIMI_API_KEY",
+          "MOONSHOT_API_KEY"
+        ]
+      },
+      "tier": "plan_review",
+      "tags": [
+        "planning",
+        "plan-audit",
+        "long-context",
+        "hard-debugging",
+        "agentic-coding",
+        "fourth-family-reviewer"
+      ],
+      "notes": "Kimi Code receives effort through KIMI_MODEL_THINKING_EFFORT. Explicit custom agents enforce read-only/review versus implementation tool boundaries in noninteractive auto-permission mode."
+    },
+    {
+      "id": "kimi",
+      "display_name": "Kimi Coding",
+      "vendor": "moonshot",
+      "family": "moonshot",
+      "default_effort": "low",
+      "supported_efforts": [
+        "low",
+        "high"
+      ],
+      "launcher": {
+        "binary": "kimi",
+        "prompt_transport": "argument",
+        "prompt_visibility": "process-args",
+        "effort_control": "transport",
+        "output_strategy": "stdout",
+        "set_env": {
+          "KIMI_CODE_EXPERIMENTAL_FLAG": "1",
+          "KIMI_DISABLE_CRON": "1",
+          "KIMI_MODEL_THINKING_EFFORT": "{EFFORT}"
+        },
+        "commands": {
+          "read-only": [
+            "kimi",
+            "-m",
+            "kimi-code/kimi-for-coding",
+            "--agent-file",
+            "{ROUTER_DIR}/agents/kimi-read-only.md",
+            "-p",
+            "{PROMPT}"
+          ],
+          "implementation": [
+            "kimi",
+            "-m",
+            "kimi-code/kimi-for-coding",
+            "--agent-file",
+            "{ROUTER_DIR}/agents/kimi-implementation.md",
+            "-p",
+            "{PROMPT}"
+          ],
+          "review": [
+            "kimi",
+            "-m",
+            "kimi-code/kimi-for-coding",
+            "--agent-file",
+            "{ROUTER_DIR}/agents/kimi-read-only.md",
+            "-p",
+            "{PROMPT}"
+          ]
+        },
+        "unset_env": [
+          "KIMI_API_KEY",
+          "MOONSHOT_API_KEY"
+        ]
+      },
+      "tier": "execution",
+      "tags": [
+        "agentic-coding",
+        "second-opinion",
+        "parallel-work"
+      ],
+      "notes": "Execution-oriented Moonshot model. Kimi Code receives effort through KIMI_MODEL_THINKING_EFFORT, which forces thinking.effort on the wire for its Kimi provider."
+    }
+  ],
+  "task_routing": {
+    "write_implementation_plan": "planning",
+    "audit_a_plan": "plan-audit",
+    "backend_architecture": "architecture",
+    "routine_mechanical_edits": "mechanical",
+    "clear_repeatable_work": "clear-repeatable",
+    "frontend_ui_ux": "hard-ui",
+    "novel_or_hard_debugging": "hard-debugging",
+    "review_one_change": "choose a model whose family differs from the author",
+    "audit_finished_phase": "use independent review lenses and rotate families",
+    "long_horizon_agentic_work": "long-horizon",
+    "genuinely_parallel_work": "parallel-work",
+    "security_or_ctf": "security"
+  },
+  "auth": {
+    "openai": {
+      "rule": "Use the existing ChatGPT subscription login, never OPENAI_API_KEY billing.",
+      "doctor": {
+        "command": [
+          "codex",
+          "login",
+          "status"
+        ],
+        "success_contains": "Logged in using ChatGPT"
+      }
+    },
+    "anthropic": {
+      "rule": "Use the existing Claude subscription login, never ANTHROPIC_API_KEY billing.",
+      "doctor": {
+        "command": [
+          "claude",
+          "auth",
+          "status"
+        ],
+        "json_field": "loggedIn",
+        "equals": true
+      }
+    },
+    "google": {
+      "rule": "Use the existing Google account sign-in, never Gemini or Google API-key billing.",
+      "doctor": {
+        "command": [
+          "agy",
+          "--help"
+        ],
+        "verification": "binary-only"
+      }
+    },
+    "moonshot": {
+      "rule": "Use the existing Kimi OAuth login. Do not silently fall back to a metered provider key.",
+      "doctor": {
+        "command": [
+          "kimi",
+          "doctor"
+        ],
+        "verification": "binary-only"
+      }
+    }
+  },
+  "money_path_overlay": {
+    "applies_to": [
+      "order execution",
+      "P&L or reconciliation",
+      "broker authentication",
+      "financial-correctness-critical code"
+    ],
+    "rule": "Cross-family review is mandatory. Implementation must use Sol or an Anthropic frontier model; Terra and Luna may not implement money-path code."
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Call Models"
+  short_description: "Route AI models with effort and safety controls"
+  default_prompt: "Use $call-models to ask Opus at high effort to review my current changes without editing files."

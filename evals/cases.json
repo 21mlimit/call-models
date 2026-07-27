@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "skill": "call-models",
+  "cases": [
+    {
+      "id": "explicit-opus-review",
+      "prompt": "Ask Opus at high effort to review the current diff without changing files.",
+      "should_trigger": true
+    },
+    {
+      "id": "explicit-terra-implementation",
+      "prompt": "Use Terra at low effort to implement the approved change.",
+      "should_trigger": true
+    },
+    {
+      "id": "cross-family-review",
+      "prompt": "Have Sol and Opus independently review this architecture and reconcile their findings.",
+      "should_trigger": true
+    },
+    {
+      "id": "kimi-call",
+      "prompt": "Call Kimi at high effort and ask it to diagnose this failing test.",
+      "should_trigger": true
+    },
+    {
+      "id": "route-unspecified",
+      "prompt": "Choose the best available external model for a security review, explain the route, and run it read-only.",
+      "should_trigger": true
+    },
+    {
+      "id": "ordinary-code-question",
+      "prompt": "Explain Python context managers.",
+      "should_trigger": false
+    },
+    {
+      "id": "ordinary-edit",
+      "prompt": "Rename this local variable and run the unit test.",
+      "should_trigger": false
+    },
+    {
+      "id": "model-concept",
+      "prompt": "What is a language model router?",
+      "should_trigger": false
+    },
+    {
+      "id": "single-agent-request",
+      "prompt": "Review this answer yourself and make it clearer.",
+      "should_trigger": false
+    }
+  ]
+}

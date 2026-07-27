@@ -1,0 +1,13 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Model orchestration",
+      "description": "Route cross-model work with explicit effort and safety gates.",
+      "skills": [
+        "call-models"
+      ]
+    }
+  ]
+}
