@@ -558,7 +558,7 @@
     },
     {
       "id": "gemini",
-      "display_name": "Gemini via Antigravity CLI",
+      "display_name": "Gemini 3.6 Flash via Antigravity CLI",
       "vendor": "google",
       "family": "google",
       "default_effort": "medium",
@@ -577,7 +577,7 @@
           "read-only": [
             "agy",
             "--model",
-            "gemini-3.1-pro-high",
+            "gemini-3.6-flash",
             "--effort",
             "{EFFORT}",
             "--mode",
@@ -588,7 +588,7 @@
           "implementation": [
             "agy",
             "--model",
-            "gemini-3.1-pro-high",
+            "gemini-3.6-flash",
             "--effort",
             "{EFFORT}",
             "--mode",
@@ -599,7 +599,7 @@
           "review": [
             "agy",
             "--model",
-            "gemini-3.1-pro-high",
+            "gemini-3.6-flash",
             "--effort",
             "{EFFORT}",
             "--mode",
@@ -621,7 +621,7 @@
         "third-family-reviewer",
         "large-codebase-analysis"
       ],
-      "notes": "Google-family option. The launcher pins the pro model; edit the registry to choose a different Antigravity model."
+      "notes": "Google-family option. The launcher uses the Gemini 3.6 Flash base alias so Antigravity can select low, medium, or high effort without conflicting with an effort-suffixed model id."
     },
     {
       "id": "k3",
@@ -807,9 +807,10 @@
       "doctor": {
         "command": [
           "kimi",
-          "doctor"
+          "provider",
+          "list"
         ],
-        "verification": "binary-only"
+        "success_contains": "source=oauth"
       }
     }
   },

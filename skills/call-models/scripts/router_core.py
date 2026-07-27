@@ -61,6 +61,15 @@ DELEGATED_TASK_END = "[CALL_MODELS_DELEGATED_TASK_END]"
 
 ROUTER_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY = ROUTER_DIR / "models.json"
+USER_BINARY_DIRS = (
+    (".local", "bin"),
+    (".kimi-code", "bin"),
+    (".bun", "bin"),
+)
+SYSTEM_BINARY_DIRS = (
+    Path("/opt/homebrew/bin"),
+    Path("/usr/local/bin"),
+)
 
 
 class RouterError(ValueError):
@@ -106,6 +115,36 @@ def _scrub_metered_environment(
         if variable in explicit or _is_metered_environment_name(variable):
             scrubbed.pop(variable, None)
     return scrubbed
+
+
+def _resolve_binary(
+    binary: str,
+    environment: Optional[Dict[str, str]] = None,
+) -> Optional[str]:
+    """Resolve a provider CLI from PATH or common user-level install roots."""
+    env = environment if environment is not None else os.environ
+    found = shutil.which(binary, path=env.get("PATH"))
+    if found:
+        return found
+
+    if Path(binary).name != binary:
+        candidate = Path(binary).expanduser()
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate.resolve())
+        return None
+
+    configured_home = env.get("HOME")
+    home = Path(configured_home).expanduser() if configured_home else Path.home()
+    roots = [
+        home.joinpath(*parts)
+        for parts in USER_BINARY_DIRS
+    ]
+    roots.extend(SYSTEM_BINARY_DIRS)
+    for root in roots:
+        candidate = root / binary
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate.resolve())
+    return None
 
 
 def registry_path(explicit: Optional[Path] = None) -> Path:
@@ -1036,14 +1075,17 @@ def run_model(
     child_env = _scrub_metered_environment(
         base_env, registry, launcher
     )
-    if shutil.which(launcher["binary"], path=child_env.get("PATH")) is None:
+    binary_path = _resolve_binary(launcher["binary"], child_env)
+    if binary_path is None:
         raise RouterError(
-            f"Required CLI '{launcher['binary']}' is not installed or not on PATH"
+            f"Required CLI '{launcher['binary']}' is not installed, on PATH, "
+            "or in a supported user-level install directory"
         )
     delegated_prompt = build_delegated_prompt(prompt, mode)
     command, stdin_prompt, effective_prompt = render_invocation(
         model, resolved_effort, mode, delegated_prompt, cwd
     )
+    command[0] = binary_path
     child_env.update(render_launcher_env(model, resolved_effort, cwd))
 
     lease = ChainLease(
@@ -1232,14 +1274,17 @@ def run_doctor(
     binaries = sorted({model["launcher"]["binary"] for model in selected})
     binary_locations: Dict[str, Optional[str]] = {}
     for binary in binaries:
-        found = shutil.which(binary)
+        found = _resolve_binary(binary)
         binary_locations[binary] = found
         checks.append(
             {
                 "kind": "binary",
                 "target": binary,
                 "status": "ok" if found else "error" if strict else "warning",
-                "detail": found or "not found on PATH",
+                "detail": (
+                    found
+                    or "not found on PATH or in supported user-level install directories"
+                ),
             }
         )
 
@@ -1289,8 +1334,12 @@ def run_doctor(
             doctor_env = _scrub_metered_environment(
                 os.environ, registry
             )
+            doctor_command = list(command)
+            doctor_binary = _resolve_binary(doctor_command[0], doctor_env)
+            if doctor_binary is not None:
+                doctor_command[0] = doctor_binary
             rc, stdout, stderr = _doctor_command(
-                command, environment=doctor_env
+                doctor_command, environment=doctor_env
             )
             status = "ok"
             detail = (stdout or stderr).strip()
@@ -1323,12 +1372,13 @@ def run_doctor(
     anthropic_models = [
         model for model in selected if model["vendor"] == "anthropic"
     ]
-    if anthropic_models and shutil.which("claude"):
+    claude_binary = _resolve_binary("claude")
+    if anthropic_models and claude_binary:
         capability_env = _scrub_metered_environment(
             os.environ, registry
         )
         rc, stdout, stderr = _doctor_command(
-            ["claude", "--help"], environment=capability_env
+            [claude_binary, "--help"], environment=capability_env
         )
         help_text = stdout + stderr
         expected_efforts = {
@@ -1388,7 +1438,8 @@ def run_doctor(
 
     catalog_path = Path.home() / ".codex" / "models_cache.json"
     openai_models = [model for model in selected if model["vendor"] == "openai"]
-    if openai_models and shutil.which("codex"):
+    codex_binary = _resolve_binary("codex")
+    if openai_models and codex_binary:
         try:
             with catalog_path.open(encoding="utf-8") as handle:
                 catalog = json.load(handle)

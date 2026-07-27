@@ -25,7 +25,7 @@ from router_core import (
     run_model,
 )
 
-VERSION = "3.0.1"
+VERSION = "3.0.2"
 
 
 def read_prompt(args: argparse.Namespace) -> str:

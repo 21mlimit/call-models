@@ -14,7 +14,7 @@ Call Models currently routes:
 | `sol`, `terra`, `luna` | Codex | `low` through model-supported maximums |
 | `opus`, `fable` | Claude Code | `low` through `max` |
 | `k3`, `kimi` | Kimi Code | model-supported values |
-| `gemini` | Antigravity CLI | `low`, `medium`, `high` |
+| `gemini` | Antigravity CLI (Gemini 3.6 Flash) | `low`, `medium`, `high` |
 
 It defaults to read-only execution, keeps prompts out of process arguments when
 the provider supports stdin, strips metered API-key credentials from child

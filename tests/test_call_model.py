@@ -226,6 +226,51 @@ class ModelRouterTests(unittest.TestCase):
                         combinations += 1
         self.assertGreaterEqual(combinations, 100)
 
+    def test_antigravity_uses_base_model_with_separate_effort(self) -> None:
+        model = model_index(self.registry)["gemini"]
+        for effort in ("low", "medium", "high"):
+            with self.subTest(effort=effort):
+                argv, stdin_prompt, _effective_prompt = render_invocation(
+                    model,
+                    effort,
+                    "read-only",
+                    "test",
+                    self.temp_path,
+                )
+                self.assertEqual("gemini-3.6-flash", argv[2])
+                self.assertEqual(effort, argv[4])
+                self.assertIsNone(stdin_prompt)
+
+    def test_doctor_finds_standard_kimi_install_directory(self) -> None:
+        home = self.temp_path / "home"
+        kimi_dir = home / ".kimi-code" / "bin"
+        kimi_dir.mkdir(parents=True)
+        kimi_binary = kimi_dir / "kimi"
+        kimi_binary.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        kimi_binary.chmod(0o755)
+
+        registry = deepcopy(self.registry)
+        registry["models"] = [
+            deepcopy(model_index(registry)["kimi"])
+        ]
+        registry["tiers"] = {
+            "plan_review": [],
+            "execution": ["kimi"],
+            "both": [],
+        }
+        with mock.patch.dict(
+            os.environ,
+            {"HOME": str(home), "PATH": str(self.bin_dir)},
+            clear=True,
+        ):
+            report = run_doctor(registry, model_id="kimi", check_auth=False)
+
+        binary_check = next(
+            check for check in report["checks"] if check["kind"] == "binary"
+        )
+        self.assertEqual("ok", binary_check["status"])
+        self.assertEqual(str(kimi_binary.resolve()), binary_check["detail"])
+
     def test_sol_explicit_effort_reaches_codex_config(self) -> None:
         model = model_index(self.registry)["sol"]
         resolved = resolve_model(self.registry, "sol", "xhigh", "read-only")
@@ -981,7 +1026,7 @@ class ModelRouterTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(0, version.returncode, version.stderr)
-        self.assertIn("3.0.1", version.stdout)
+        self.assertIn("3.0.2", version.stdout)
 
         for flag, expected_key in (
             ("--validate", "status"),
@@ -1156,12 +1201,12 @@ class ModelRouterTests(unittest.TestCase):
 
         def doctor_stub(command, timeout_seconds=10.0, environment=None):
             seen_environments.append(environment)
-            if command == ["claude", "--help"]:
+            if Path(command[0]).name == "claude" and command[1:] == ["--help"]:
                 return 0, help_text, ""
             return 0, '{"loggedIn": true}', ""
 
         with mock.patch.object(
-            router_core.shutil, "which", return_value="/fake/claude"
+            router_core, "_resolve_binary", return_value="/fake/claude"
         ), mock.patch.object(
             router_core, "_doctor_command", side_effect=doctor_stub
         ):
@@ -1179,7 +1224,7 @@ class ModelRouterTests(unittest.TestCase):
 
         missing_help = help_text.replace(", xhigh", "")
         with mock.patch.object(
-            router_core.shutil, "which", return_value="/fake/claude"
+            router_core, "_resolve_binary", return_value="/fake/claude"
         ), mock.patch.object(
             router_core,
             "_doctor_command",
@@ -1194,17 +1239,17 @@ class ModelRouterTests(unittest.TestCase):
         self.assertEqual("error", drift_check["status"])
         self.assertIn("xhigh", drift_check["detail"]["missing_efforts"])
 
-    def test_kimi_doctor_is_reported_as_binary_only_warning(self) -> None:
+    def test_kimi_doctor_recognizes_oauth_provider(self) -> None:
         registry = deepcopy(self.registry)
         registry["models"] = [
             deepcopy(model_index(registry)["kimi"])
         ]
         with mock.patch.object(
-            router_core.shutil, "which", return_value="/fake/kimi"
+            router_core, "_resolve_binary", return_value="/fake/kimi"
         ), mock.patch.object(
             router_core,
             "_doctor_command",
-            return_value=(0, "configuration is valid", ""),
+            return_value=(0, "managed:kimi-code source=oauth", ""),
         ):
             report = run_doctor(registry, check_auth=True)
         auth = next(
@@ -1212,7 +1257,7 @@ class ModelRouterTests(unittest.TestCase):
             for check in report["checks"]
             if check["kind"] == "auth"
         )
-        self.assertEqual("warning", auth["status"])
+        self.assertEqual("ok", auth["status"])
 
     def test_global_doctor_treats_optional_missing_provider_as_warning(self) -> None:
         registry = deepcopy(self.registry)
@@ -1220,7 +1265,7 @@ class ModelRouterTests(unittest.TestCase):
             deepcopy(model_index(registry)["kimi"])
         ]
         with mock.patch.object(
-            router_core.shutil, "which", return_value=None
+            router_core, "_resolve_binary", return_value=None
         ), mock.patch.object(
             router_core, "_doctor_command"
         ) as doctor:
@@ -1233,7 +1278,7 @@ class ModelRouterTests(unittest.TestCase):
 
     def test_filtered_doctor_requires_selected_provider(self) -> None:
         with mock.patch.object(
-            router_core.shutil, "which", return_value=None
+            router_core, "_resolve_binary", return_value=None
         ), mock.patch.object(
             router_core, "_doctor_command"
         ) as doctor:
