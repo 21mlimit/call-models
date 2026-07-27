@@ -789,7 +789,8 @@
           "status"
         ],
         "json_field": "loggedIn",
-        "equals": true
+        "equals": true,
+        "verification": "best-effort"
       }
     },
     "google": {

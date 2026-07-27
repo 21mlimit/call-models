@@ -319,6 +319,12 @@ def validate_registry(registry: Dict[str, Any]) -> None:
                 raise RouterError(
                     f"auth.{vendor}.doctor.command must be a non-empty argv array"
                 )
+            verification = doctor.get("verification")
+            if verification not in (None, "binary-only", "best-effort"):
+                raise RouterError(
+                    f"auth.{vendor}.doctor.verification must be binary-only "
+                    "or best-effort"
+                )
     unknown_tier_members = {
         member for members in tiers.values() for member in members
     } - seen
@@ -1356,7 +1362,10 @@ def run_doctor(
                         status = "error"
                 except (json.JSONDecodeError, AttributeError):
                     status = "error"
-            if doctor.get("verification") == "binary-only" and status == "ok":
+            verification = doctor.get("verification")
+            if verification == "binary-only" and status == "ok":
+                status = "warning"
+            elif verification == "best-effort" and status == "error":
                 status = "warning"
             elif status == "error" and not strict:
                 status = "warning"

@@ -1026,7 +1026,7 @@ class ModelRouterTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(0, version.returncode, version.stderr)
-        self.assertIn("3.0.2", version.stdout)
+        self.assertIn("3.0.3", version.stdout)
 
         for flag, expected_key in (
             ("--validate", "status"),
@@ -1168,6 +1168,10 @@ class ModelRouterTests(unittest.TestCase):
         cases.append(("auth command", broken, "argv array"))
 
         broken = deepcopy(self.registry)
+        broken["auth"]["openai"]["doctor"]["verification"] = "guess"
+        cases.append(("auth verification", broken, "verification"))
+
+        broken = deepcopy(self.registry)
         broken["models"][0]["tier"] = "missing-tier"
         cases.append(("tier", broken, "references unknown tier"))
 
@@ -1238,6 +1242,34 @@ class ModelRouterTests(unittest.TestCase):
         )
         self.assertEqual("error", drift_check["status"])
         self.assertIn("xhigh", drift_check["detail"]["missing_efforts"])
+
+    def test_claude_auth_false_negative_is_best_effort_warning(self) -> None:
+        registry = deepcopy(self.registry)
+        registry["models"] = [
+            deepcopy(model_index(registry)["opus"])
+        ]
+
+        def doctor_stub(command, timeout_seconds=10.0, environment=None):
+            if command[1:] == ["--help"]:
+                return (
+                    0,
+                    "--effort <level> (low, medium, high, xhigh, max)\n"
+                    "--model <model> Alias ('opus')\n",
+                    "",
+                )
+            return 1, '{"loggedIn": false}', ""
+
+        with mock.patch.object(
+            router_core, "_resolve_binary", return_value="/fake/claude"
+        ), mock.patch.object(
+            router_core, "_doctor_command", side_effect=doctor_stub
+        ):
+            report = run_doctor(registry, model_id="opus", check_auth=True)
+
+        auth = next(
+            check for check in report["checks"] if check["kind"] == "auth"
+        )
+        self.assertEqual("warning", auth["status"])
 
     def test_kimi_doctor_recognizes_oauth_provider(self) -> None:
         registry = deepcopy(self.registry)
