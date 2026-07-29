@@ -25,7 +25,7 @@ from router_core import (
     run_model,
 )
 
-VERSION = "3.0.3"
+VERSION = "3.0.4"
 
 
 def read_prompt(args: argparse.Namespace) -> str:
@@ -93,8 +93,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--doctor", action="store_true")
     parser.add_argument(
         "--skip-auth",
+        "--no-auth-check",
+        dest="skip_auth",
         action="store_true",
-        help="Skip auth commands during --doctor",
+        help="Skip auth commands during --doctor (alias: --no-auth-check)",
     )
     parser.add_argument("--validate", action="store_true")
     return parser

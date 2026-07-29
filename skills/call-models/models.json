@@ -42,7 +42,7 @@
   "models": [
     {
       "id": "opus",
-      "display_name": "Claude Opus 5 (latest `opus` alias)",
+      "display_name": "Claude Opus 4.8 (pinned `claude-opus-4-8`)",
       "vendor": "anthropic",
       "family": "anthropic",
       "default_effort": "xhigh",
@@ -58,7 +58,7 @@
         "tool": "Agent",
         "model": "opus",
         "supports_explicit_effort": false,
-        "reason": "The current Claude Agent tool exposes model but no per-call effort field. Use the Claude CLI launcher whenever explicit effort matters."
+        "reason": "The current Claude Agent tool exposes model but no per-call effort field. This route therefore uses the Claude CLI launcher to pin claude-opus-4-8 and transport explicit effort."
       },
       "launcher": {
         "binary": "claude",
@@ -71,7 +71,7 @@
             "claude",
             "--print",
             "--model",
-            "opus",
+            "claude-opus-4-8",
             "--effort",
             "{EFFORT}",
             "--permission-mode",
@@ -101,7 +101,7 @@
             "claude",
             "--print",
             "--model",
-            "opus",
+            "claude-opus-4-8",
             "--effort",
             "{EFFORT}",
             "--permission-mode",
@@ -131,7 +131,7 @@
             "claude",
             "--print",
             "--model",
-            "opus",
+            "claude-opus-4-8",
             "--effort",
             "{EFFORT}",
             "--permission-mode",
@@ -172,7 +172,7 @@
         "review-openai-work",
         "ui"
       ],
-      "notes": "General Anthropic planning and review model. Prefer a different family from the author for review."
+      "notes": "Pinned Claude Opus 4.8 planning and review model at xhigh effort by default. Prefer a different family from the author for review."
     },
     {
       "id": "fable",

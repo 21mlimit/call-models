@@ -73,6 +73,11 @@ Native dispatch remains schema-dependent. Even if a registry entry is native to
 the caller runtime, require the current tool to expose the exact model and an
 effort field.
 
+The `opus` alias is intentionally pinned in its launcher commands to
+`claude-opus-4-8` and defaults to `xhigh`. Keep the native capability model as
+`opus` for Claude Agent-tool discovery, but do not use native dispatch for this
+route because the native tool cannot transport the required per-call effort.
+
 ## Safeguards and state
 
 `safeguards` controls:

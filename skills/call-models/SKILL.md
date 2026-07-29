@@ -76,7 +76,7 @@ CLI fallback:
 
 ```bash
 python3 <skill-dir>/scripts/call_model.py \
-  --model opus --effort high --mode review \
+  --model opus --effort xhigh --mode review \
   --cwd "$PWD" --prompt "Self-contained review task"
 ```
 

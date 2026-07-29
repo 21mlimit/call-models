@@ -12,7 +12,7 @@ Call Models currently routes:
 | Alias | Provider runtime | Effort |
 | --- | --- | --- |
 | `sol`, `terra`, `luna` | Codex | `low` through model-supported maximums |
-| `opus`, `fable` | Claude Code | `low` through `max` |
+| `opus` (pinned Opus 4.8), `fable` | Claude Code | `low` through `max` |
 | `k3`, `kimi` | Kimi Code | model-supported values |
 | `gemini` | Antigravity CLI (Gemini 3.6 Flash) | `low`, `medium`, `high` |
 
@@ -69,7 +69,7 @@ python3 skills/call-models/scripts/call_model.py --doctor
 Invoke it naturally from a supported agent:
 
 ```text
-Use $call-models to ask Opus at high effort to review this patch.
+Use $call-models to ask Opus at xhigh effort to review this patch.
 Use $call-models to have Terra implement the approved plan at low effort.
 Use $call-models to compare Sol and Kimi on this architecture decision.
 ```
@@ -79,7 +79,7 @@ Or call the deterministic CLI directly:
 ```bash
 python3 skills/call-models/scripts/call_model.py \
   --model opus \
-  --effort high \
+  --effort xhigh \
   --mode review \
   --cwd "$PWD" \
   --prompt "Review the current diff. Return severity-ranked findings and a verdict."
